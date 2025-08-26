@@ -42,7 +42,7 @@ def generate_launch_description():
         ]
     )
 
-    ### FGO
+    # ### FGO
 
     default_config_common = os.path.join(
         get_package_share_directory('online_fgo'),
@@ -102,12 +102,14 @@ def generate_launch_description():
             {}
         ],
         remappings=[
-            ('/irt_gpio/novatel/pps', '/irt_gpio_novatel/jetson_pps')
+            ('/irt_gpio/novatel/pps', '/irt_gpio_novatel/jetson_pps'),
+            # ('/irt_gpio/novatel/pps', '/irt_gpio_novatel/jetson_pps_ignore'),
+            # ('/irt_gnss_preprocessing/PVT', '/irt_gnss_preprocessing/PVT_ignore'),
         ]
     )
 
     ### ROSBAG
-    BAG_PATH = "/mnt/DataSmall/DELoco/fgo/nodelay/AC"
+    BAG_PATH = "/datasets/AC"
     START_OFFSET = "60"
     try:
         if(EnvironmentVariable('BAG_PATH')):
@@ -137,7 +139,6 @@ def generate_launch_description():
     liosam_dir = get_package_share_directory('lio_sam')
     liosam_parameter_file = LaunchConfiguration('params_file')
     rviz_config_file = os.path.join(liosam_dir, 'config', 'rviz2.rviz')
-
     liosam_params_declare = DeclareLaunchArgument(
         'params_file',
         default_value=os.path.join(
@@ -177,10 +178,19 @@ def generate_launch_description():
         output='screen'
     )
 
+    plotjuggler_config_file = "/workspaces/src/gnssFGO/online_fgo/config/plotjuggler.xml"
+    node_plotjuggler = Node(
+        package='plotjuggler',
+        executable='plotjuggler',
+        name='plotjuggler',
+        arguments=['-l', plotjuggler_config_file, '--nosplash'],
+        output='screen'
+    )
+
     ### MAPVIZ
-    mapviz_dir = get_package_share_directory("mapviz")
-    mapviz_launch = IncludeLaunchDescription(
-        launch.launch_description_sources.PythonLaunchDescriptionSource(mapviz_dir + '/launch/mapviz.launch.py'))
+    # mapviz_dir = get_package_share_directory("mapviz")
+    # mapviz_launch = IncludeLaunchDescription(
+    #     launch.launch_description_sources.PythonLaunchDescriptionSource(mapviz_dir + '/launch/mapviz.launch.py'))
 
     # Define LaunchDescription variable and return it
     ld = LaunchDescription()
@@ -196,12 +206,13 @@ def generate_launch_description():
     ld.add_action(declare_config_gnss_preprocessing_path_cmd)
     ld.add_action(node_gnss_preprocessing)
     ld.add_action(node_online_fgo)
-    ld.add_action(mapviz_launch)
+    # ld.add_action(mapviz_launch)
     ld.add_action(exec_play_rosbag)
     ld.add_action(liosam_params_declare)
     ld.add_action(node_liosam_tf2)
     ld.add_action(node_liosam_projection)
     ld.add_action(node_liosam_feature)
-    ld.add_action(node_rviz2)
+    # ld.add_action(node_rviz2)
+    ld.add_action(node_plotjuggler)
 
     return ld

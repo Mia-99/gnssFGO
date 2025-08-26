@@ -101,9 +101,9 @@ def generate_launch_description():
     )
 
     ### MAPVIZ
-    mapviz_dir = get_package_share_directory("mapviz")
-    mapviz_launch = IncludeLaunchDescription(
-        launch.launch_description_sources.PythonLaunchDescriptionSource(mapviz_dir + '/launch/mapviz.pohang.launch.py'))
+    # mapviz_dir = get_package_share_directory("mapviz")
+    # mapviz_launch = IncludeLaunchDescription(
+    #     launch.launch_description_sources.PythonLaunchDescriptionSource(mapviz_dir + '/launch/mapviz.pohang.launch.py'))
 
     # Define LaunchDescription variable and return it
     ld = LaunchDescription()
@@ -118,6 +118,6 @@ def generate_launch_description():
     ld.add_action(declare_config_dataset_path_cmd)
     ld.add_action(declare_config_sensor_parameters_path_cmd)
     ld.add_action(online_fgo_node)
-    ld.add_action(mapviz_launch)
+    # ld.add_action(mapviz_launch)
 
     return ld

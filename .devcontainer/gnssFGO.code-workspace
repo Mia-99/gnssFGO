@@ -1,0 +1,59 @@
+{
+	"folders": [
+		{
+			"name": "gnssFGO",
+			"path": "/workspaces/src/gnssFGO"
+		},
+	],
+	"settings": {
+		"python.analysis.extraPaths": [
+			"/opt/ros/humble/lib/python3.10/site-packages ",
+		],
+	},
+	"tasks": {
+		"version": "2.0.0",
+		"inputs": [
+		],
+		"tasks": [
+			{
+				"label": "source",
+				"type": "shell",
+				"command": "source /opt/ros/humble/setup.zsh && source /workspace/mapviz_ws/install/setup.zsh && source /workspaces/install/setup.zsh"
+			},
+			{
+				"label": "build gnss",
+				"type": "shell",
+				// "command": "source /opt/ros/humble/setup.zsh && cd /workspaces/src/gtsam && mkdir -p build && cd build && cmake .. -DGTSAM_BUILD_WITH_MARCH_NATIVE=ON -DGTSAM_USE_SYSTEM_EIGEN=ON -DCMAKE_BUILD_TYPE=Release && make check && sudo make -j8 install",
+				"command": "source /opt/ros/humble/setup.zsh && cd /workspaces && colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release",
+				"problemMatcher": [
+					"$gcc"
+				],
+				"dependsOn": [],
+				"dependsOrder": "parallel",
+				"group": {
+					"kind": "build",
+					"isDefault": true
+				} //ctrl + shift + B
+			},
+			{
+				"label": "roslaunch online_lc",
+				"type": "shell",
+				"command": "export BAG_PATH='/datasets/AC' && export START_OFFSET='60' && source /opt/ros/humble/setup.zsh && source /workspace/mapviz_ws/install/setup.zsh && source /workspaces/install/setup.zsh && cd /workspaces/src/gnssFGO/online_fgo/launch && ros2 launch aachen_lc_all.launch.py",
+				"problemMatcher": [
+					"$gcc"
+				],
+				"dependsOn": [],
+				"dependsOrder": "parallel",
+				"group": {
+					"kind": "build",
+					"isDefault": true
+				} //ctrl + shift + B
+			},
+			{
+				"label": "roslaunch offline_vo",
+				"type": "shell",
+				"command": "source /opt/ros/humble/setup.zsh && source /workspace/mapviz_ws/install/setup.zsh && source /workspaces/install/setup.zsh && cd /workspaces/src/gnssFGO/online_fgo/launch && ros2 launch offline_vo.launch.py",
+			}
+		]
+	}
+}
