@@ -78,6 +78,17 @@ namespace fgo::integrator
           noOptimizationDuration_ = noOptimizationDuration;
           LIOSAM_->notifyOptimization();
         }
+
+        gtsam::Pose3 getImuTl() const
+        {
+          gtsam::Pose3 imuTl = LIOSAM_->T_lidar_in_IMU();
+          return imuTl;
+        };
+
+        gtsam::Pose3 getPoseAnchorECEFToLocalWorld() const
+        {
+          return LIOSAM_->poseAnchorECEFToLocalWorld();
+        }
     };
 }
 #endif //ONLINE_FGO_LIOINTEGRATOR_H

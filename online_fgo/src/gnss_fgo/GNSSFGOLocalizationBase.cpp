@@ -17,6 +17,7 @@
 //
 
 #include "gnss_fgo/GNSSFGOLocalizationBase.h"
+#include "graph/CeresGraphAdapter.h"
 
 namespace gnss_fgo {
   bool GNSSFGOLocalizationBase::initializeCommon() {
@@ -207,7 +208,8 @@ namespace gnss_fgo {
         rclcpp::SystemDefaultsQoS());
     }
 
-    graph_ = std::make_shared<fgo::graph::GraphTimeCentric>(*this);
+    // graph_ = std::make_shared<fgo::graph::GraphTimeCentric>(*this);
+    graph_ = std::make_shared<fgo::graph::CeresGraphAdapter>(*this);
 
     if (!paramsPtr_->offlineProcess) {
       RCLCPP_WARN(this->get_logger(),

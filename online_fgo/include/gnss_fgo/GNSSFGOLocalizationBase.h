@@ -67,6 +67,7 @@
 #include "graph/GraphBase.h"
 #include "graph/GraphTimeCentric.h"
 #include "graph/GraphSensorCentric.h"
+#include "graph/CeresGraphAdapter.h"  // hyperion
 #include "utils/Constants.h"
 #include "utils/GNSSUtils.h"
 #include "utils/NavigationTools.h"

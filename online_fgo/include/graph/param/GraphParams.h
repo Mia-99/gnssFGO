@@ -107,6 +107,16 @@ namespace fgo::graph {
     //GraphSensorCentricParam() = default;
   };
   typedef std::shared_ptr<GraphSensorCentricParam> GraphSensorCentricParamPtr;
+
+  //  add
+  struct CeresGraphAdapterParam : GraphParamBase {
+    bool useMMFactor = false;
+    //estimation
+    CeresGraphAdapterParam() = default;
+    explicit CeresGraphAdapterParam(const GraphParamBasePtr &baseParamPtr) : GraphParamBase(*baseParamPtr) {};
+
+  };
+  typedef std::shared_ptr<CeresGraphAdapterParam> CeresGraphAdapterParamPtr;
 }
 
 

@@ -336,7 +336,7 @@ namespace fgo::graph {
     /***
      * reset current temporary graph, the graph associated in the solver is not reset!
      */
-    void resetGraph() {
+    virtual void resetGraph() {
       this->resize(0);
       keyTimestampMap_.clear();
       values_.clear();

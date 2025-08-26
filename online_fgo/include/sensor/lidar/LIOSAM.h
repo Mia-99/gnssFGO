@@ -73,6 +73,7 @@ namespace sensors::LiDAR::LIOSAM
 
         rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pubLaserCloudSurround_;
         rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pubKeyPoses_;
+        rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pubSplinePoses_;
         rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr pubLaserOdometryGlobal_;
         rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr pubLaserOdometryIncremental_;
         rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr pubIMUOdometryIncremental_;
@@ -194,7 +195,6 @@ namespace sensors::LiDAR::LIOSAM
         pcl::VoxelGrid<PointType> downSizeFilterSurf_;
         pcl::VoxelGrid<PointType> downSizeFilterICP_;
         pcl::VoxelGrid<PointType> downSizeFilterSurroundingKeyPoses_; // for surrounding key poses of scan-to-map optimization
-
 
     private:
 
@@ -561,7 +561,7 @@ namespace sensors::LiDAR::LIOSAM
             return output;
           } else if(syncResult.status == StateMeasSyncStatus::SYNCHRONIZED_I || syncResult.status == StateMeasSyncStatus::SYNCHRONIZED_J)
           {
-            //RCLCPP_WARN_STREAM(node_.get_logger(), "LIO: query pose synchronized!");
+            RCLCPP_WARN_STREAM(node_.get_logger(), "LIO: query pose synchronized!");
             output.keySynchronized = true;
             if (syncResult.status == StateMeasSyncStatus::SYNCHRONIZED_I){
               poseQueried = optPoseIndexPairMap_[syncResult.keyIndexI].second.pose;
@@ -574,7 +574,7 @@ namespace sensors::LiDAR::LIOSAM
             }
           } else if(syncResult.status == StateMeasSyncStatus::INTERPOLATED)
           {
-            //RCLCPP_WARN_STREAM(node_.get_logger(), "LIO: query pose INTERPOLATED!");
+            RCLCPP_WARN_STREAM(node_.get_logger(), "LIO: query pose INTERPOLATED!");
             output.keySynchronized = false;
             auto inputI = optPoseIndexPairMap_[syncResult.keyIndexI].second;
             auto inputJ = optPoseIndexPairMap_[syncResult.keyIndexJ].second;
@@ -583,7 +583,7 @@ namespace sensors::LiDAR::LIOSAM
 
             if(!stateJExist)
             {
-              //RCLCPP_WARN_STREAM(node_.get_logger(), "LIO: can't interpolate pose for query, stateJ doesn't exist!");
+              RCLCPP_WARN_STREAM(node_.get_logger(), "LIO: can't interpolate pose for query, stateJ doesn't exist!");
               output.queriedSuccess = false;
               return output;
             }
@@ -600,7 +600,7 @@ namespace sensors::LiDAR::LIOSAM
             poseQueried = interpolator_->interpolatePose(inputI.pose, inputI.vel, inputI.omega,
                                                          inputJ.pose, inputJ.vel, inputJ.omega);
 
-            //RCLCPP_WARN_STREAM(node_.get_logger(), "LIO: pose interpolated: " << std::fixed << poseQueried );
+            RCLCPP_WARN_STREAM(node_.get_logger(), "LIO: pose interpolated: " << std::fixed << poseQueried );
           }
 
           static const auto imuTl = params_.T_lidar_in_IMU;
@@ -1056,6 +1056,13 @@ namespace sensors::LiDAR::LIOSAM
         {
           std::vector<fgo::data::Odom> odom = loopClosureBuffer_.get_all_buffer_and_clean();
           return odom;
+        }
+        
+        gtsam::Pose3 T_lidar_in_IMU() const {
+          return params_.T_lidar_in_IMU;
+        }
+        gtsam::Pose3 poseAnchorECEFToLocalWorld() const {
+          return poseAnchorECEFToLocalWorld_;
         }
 
     };

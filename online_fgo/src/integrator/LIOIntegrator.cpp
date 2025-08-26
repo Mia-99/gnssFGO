@@ -136,10 +136,15 @@ namespace fgo::integrator {
         numOdom_++;
         fgo::data::OdomResult this_result;
         //gtsam::SharedNoiseModel noise_model = gtsam::noiseModel::Diagonal::Variances(odom.noise);
+        // print noise model for lio odom
+        RCLCPP_INFO_STREAM(rosNodePtr_->get_logger(), "LIOSAM: odom noise model: " << odom.noise);
+        // ceres::LossFunction type + threshold
+
         const auto noise_model = graph::assignNoiseModel(integratorBaseParamPtr_->noiseModelOdomPose,
                                                          odom.noise,
                                                          integratorBaseParamPtr_->robustParamOdomPose,
                                                          "odomBetweenFactor");
+        RCLCPP_WARN_STREAM(rosNodePtr_->get_logger(), "LIOSAM: frameIndexCurrent: " << odom.frameIndexCurrent << " frameIndexPrevious: " << odom.frameIndexPrevious);
 
         this_result.frameIndexCurrent = odom.frameIndexCurrent;
         this_result.frameIndexPrevious = odom.frameIndexPrevious;
@@ -161,7 +166,7 @@ namespace fgo::integrator {
         this_result.poseCurrentIMUECEFQueried = odom.queryOutputCurrent.poseIMUECEF;
 
         RCLCPP_WARN_STREAM(rosNodePtr_->get_logger(),
-                           "LIOSAM: THIS ODOM IDs II IJ JI JJ" << this_result.keyIndexII << " : "
+                           "LIOSAM: THIS ODOM IDs II IJ JI JJ " << this_result.keyIndexII << " : "
                                                                << this_result.keyIndexIJ
                                                                << " : " << this_result.keyIndexJI << " : "
                                                                << this_result.keyIndexJJ

@@ -23,6 +23,8 @@ add_library(${ONLINEFGO_GRAPH_NAME}
     GraphBase.cpp
     #GraphSensorCentric.cpp
     GraphTimeCentric.cpp
+    # spline
+    CeresGraphAdapter.cpp
 )
 target_include_directories(${ONLINEFGO_GRAPH_NAME}
     PUBLIC

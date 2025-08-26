@@ -79,6 +79,42 @@ include(GtsamTesting)
 # Ceres to solve the NLS problem
 #find_package(Ceres 2.0 REQUIRED) # ToDo: actually we don't need ceres, but i just put it here
 
+
+# hyperion
+# /workspaces/install/hyperion/lib/cmake/hyperion/HyperionConfig.cmake
+# set(hyperion_DIR "${CMAKE_PREFIX_PATH}/hyperion/lib/cmake/hyperion"
+#     CACHE PATH "Path to hyperionConfig.cmake"
+# )
+find_package(absl    REQUIRED)
+find_package(Ceres   REQUIRED)
+find_package(glog    REQUIRED)
+find_package(hyperion REQUIRED)
+message(NOTICE "[online_fgo] CMake reconfigure @ ${CMAKE_CURRENT_SOURCE_DIR}")
+message(NOTICE "[online_fgo] CMAKE_PREFIX_PATH='${CMAKE_PREFIX_PATH}'")
+message(NOTICE "[online_fgo] hyperion_DIR='${hyperion_DIR}'")
+message(NOTICE "[online_fgo] hyperion_LIBRARIES='${hyperion_LIBRARIES}'")
+# Show all imported targets that contain "hyperion" in the name
+get_property(_all_targets GLOBAL PROPERTY TARGETS)
+set(_hits)
+foreach(t ${_all_targets})
+  get_target_property(_imp ${t} IMPORTED)
+  if(_imp AND t MATCHES "hyperion")
+    list(APPEND _hits ${t})
+    get_target_property(_incs  ${t} INTERFACE_INCLUDE_DIRECTORIES)
+    get_target_property(_links ${t} INTERFACE_LINK_LIBRARIES)
+    message(NOTICE "[online_fgo] hyperion exported target: ${t}")
+    if(_incs)  
+        message(NOTICE "           includes: ${_incs}")  
+    endif()
+    if(_links) 
+        message(NOTICE "           links:    ${_links}") 
+    endif()
+  endif()
+endforeach()
+if(NOT _hits)
+  message(WARNING "[online_fgo] No imported targets with 'hyperion' found under ${hyperion_DIR}")
+endif()
+
 # Simple multi-threading,
 set(CMAKE_THREAD_PREFER_PTHREAD ON)
 set(THREADS_PREFER_PTHREAD_FLAG ON)
@@ -142,6 +178,8 @@ set(ONLINEFGO_GENERAL_INCLUDE
         ${Boost_INCLUDE_DIR}
         /usr/include/eigen3
         ${PCL_INCLUDE_DIRS}
+        # 
+        ${hyperion_INCLUDE_DIRS}
 )
 set(ONLINEFGO_GENERAL_LINK
         ${GeographicLib_LIBRARIES}
@@ -155,6 +193,11 @@ set(ONLINEFGO_GENERAL_LINK
         ${PCL_LIBRARIES}
         ${OpenMP_CXX_FLAGS}
         ${OpenCV_LIBS}
+        # 
+        hyperion::hyperion
+        Ceres::ceres
+        glog::glog
+
 )
 set(ONLINEFGO_INCLUDE
         ${PROJECT_SOURCE_DIR}

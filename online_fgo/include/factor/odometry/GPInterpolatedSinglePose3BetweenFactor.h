@@ -219,6 +219,15 @@ namespace fgo::factor {
     [[nodiscard]] const gtsam::Pose3 &measured() const {
       return measured_;
     }
+
+    [[nodiscard]] double tau() const {
+      return GPbasePose_->getTau();
+    }
+
+    [[nodiscard]] bool isPose2Interpolated() const {
+      return pose2Interpolated_;
+    }
+
     /// @}
 
   private:

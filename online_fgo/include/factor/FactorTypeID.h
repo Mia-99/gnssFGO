@@ -60,6 +60,7 @@ namespace fgo::factor {
     ConstAngularVelocity = 34,
     ConstAcceleration = 35,
     GPSingerMotionPrior = 36,
+    Unknown = 100,
   };
 
   static const std::map<std::string, unsigned int> FactorNameIDMap =

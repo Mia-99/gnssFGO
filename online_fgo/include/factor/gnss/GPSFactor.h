@@ -118,6 +118,10 @@ namespace fgo::factor {
       return pos_;
     }
 
+    [[nodiscard]] gtsam::Vector3 lb() const {
+      return lb_;
+    }
+
     /** equals specialized to this factor */
     [[nodiscard]] bool equals(const gtsam::NonlinearFactor &expected, double tol = 1e-9) const override {
       const This *e = dynamic_cast<const This *> (&expected);
